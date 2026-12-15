@@ -1,0 +1,2 @@
+# Repair the Xonar Essence STU's sample rate mode after it connects.
+ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="17cd", TAG+="systemd", ENV{SYSTEMD_WANTS}+="stu-resync.service"

@@ -1,0 +1,6 @@
+# Fixed, so that everybody's build gives the same image.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+targets = ["thumbv6m-none-eabi"]

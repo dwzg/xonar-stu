@@ -1,0 +1,14 @@
+# Asus's files and images made from them: not ours to publish
+/firmware/
+/re/
+*.zip
+*.exe
+
+# built, see rust/image.py. Finished images are in the releases
+/rust/*.bin
+target/
+
+__pycache__/
+.ruff_cache/
+venv/
+.venv/

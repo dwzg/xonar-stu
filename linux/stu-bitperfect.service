@@ -1,0 +1,11 @@
+[Unit]
+Description=Tell the Xonar Essence STU when playback is bit perfect
+After=pipewire-pulse.service
+
+[Service]
+ExecStart=/usr/local/bin/stu-bitperfect
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=pipewire-pulse.service

@@ -1,0 +1,35 @@
+[package]
+name = "stu"
+version = "2.0.0"
+description = "Firmware for the controller of the Asus Xonar Essence STU"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+panic = "abort"
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "warn"
+# the only casts are of values that fit
+cast_possible_truncation = "allow"
+precedence = "allow"
+# &mut self stands for the exclusive use of a unit of the chip
+unused_self = "allow"
+# match shows both cases alike
+single_match_else = "allow"
+wildcard_imports = "allow"
+enum_glob_use = "allow"
+similar_names = "allow"
+new_without_default = "allow"

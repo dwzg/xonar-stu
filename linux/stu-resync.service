@@ -1,0 +1,6 @@
+[Unit]
+Description=Repair the Xonar Essence STU's sample rate mode after connect
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/stu-mcu auto

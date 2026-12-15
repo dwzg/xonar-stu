@@ -1,0 +1,74 @@
+# Builds the firmware and tests it. For a tag like v2.00 also makes the release, with
+# the very image that was tested. Without Asus's firmware: tests that compare with it are
+# skipped.
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install unicorn==2.1.4
+      - run: sudo apt-get update && sudo apt-get install -y binutils-arm-none-eabi
+      - name: Compiler, as fixed in rust-toolchain.toml
+        working-directory: rust
+        run: rustup toolchain install
+      - name: Format and lint
+        working-directory: rust
+        run: |
+          cargo fmt --check
+          cargo clippy --release -- -D warnings
+      - name: Build
+        run: python rust/image.py
+      - name: Test the flashing tool, and that this is the image it knows
+        run: python tests/test_stu_flash.py
+      - name: Test the LED service
+        run: python tests/test_bitperfect.py
+      - name: Test the firmware in the emulator
+        run: python tests/test_rust.py
+      - name: Test the USB chip's patch (without the dump, only its code)
+        run: python tests/test_cm_patch.py
+      - name: Checksum
+        working-directory: rust
+        run: sha256sum STU_V*.bin | tee SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: |
+            rust/STU_V*.bin
+            rust/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: firmware
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: firmware
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#v}
+          image=STU_V${version/./}.bin
+          (cd firmware && test -f "$image" && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" --verify-tag --title "Firmware V$version" \
+            --notes-file "docs/releases/$TAG.md" "firmware/$image" firmware/SHA256SUMS
